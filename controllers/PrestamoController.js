@@ -17,3 +17,8 @@ exports.devolver = (req, res) => {
     ok(res, PrestamoService.devolver(id));
   } catch (e) { error(res, e.message); }
 };
+exports.renovar = (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (Number.isNaN(id)) return error(res, 'El id del préstamo debe ser numérico');
+  try { ok(res, PrestamoService.renovar(id)); } catch (e) { error(res, e.message); }
+};

@@ -82,3 +82,10 @@ Cada vista (Libros, Socios, Préstamos y Multas) tiene un botón **Excel** que d
 en un archivo CSV con separador `;` y codificación UTF-8, que Excel abre directamente en columnas.
 
 - `GET /api/exportar/libros`, `/socios`, `/prestamos` o `/multas`.
+
+## Renovar préstamos
+
+Un préstamo activo puede renovarse **una sola vez**, lo que amplía su fecha límite otros 7 días.
+No se permite si el préstamo está atrasado o si otro socio tiene una reserva pendiente del libro.
+
+- `PUT /api/prestamos/:id/renovar`
