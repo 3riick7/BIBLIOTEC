@@ -30,3 +30,4 @@
 - Cada entrega se marca con una etiqueta anotada: `git tag -a v1.2.0 -m "..."` y `git push origin v1.2.0`.
 - v1.1.0: reportes, búsqueda de socios, validación de devoluciones y nueva interfaz.
 - v1.2.0: portadas y categorías, multas e historial de socios, y reservas.
+- v1.3.0: gráficos en el panel, exportación a Excel, renovación de préstamos, modo oscuro e inicio de sesión con roles.
