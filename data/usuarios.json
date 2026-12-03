@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "usuario": "admin",
+    "nombre": "Administrador",
+    "rol": "admin",
+    "clave": "3de9d6c27f9120d80603d8d4d3ac53fc:1e03d7ccf75d85b6499ddd61b607c487773adf43ac60d72e3c494322d547ed4f"
+  },
+  {
+    "id": 2,
+    "usuario": "bibliotecario",
+    "nombre": "Bibliotecario de turno",
+    "rol": "bibliotecario",
+    "clave": "ee542df8de5055a30586a37b88500eee:f6d494ef3d4449b1522c5ffb6223cd010d22bb396610e5156efa51e633b6b233"
+  }
+]

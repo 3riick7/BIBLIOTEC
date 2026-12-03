@@ -1,5 +1,12 @@
-const cabeceras = (extra = {}) => ({ ...extra });
-const api = async (url, opciones = {}) => (await fetch('/api' + url, { ...opciones, headers: cabeceras(opciones.headers) })).json();
+// ---------- Sesión: el token se guarda solo mientras la pestaña esté abierta
+let token = null;
+try { token = sessionStorage.getItem('bibliotec-token'); } catch (e) {}
+const cabeceras = (extra = {}) => (token ? { ...extra, Authorization: 'Bearer ' + token } : { ...extra });
+const api = async (url, opciones = {}) => {
+  const r = await fetch('/api' + url, { ...opciones, headers: cabeceras(opciones.headers) });
+  if (r.status === 401 && !url.startsWith('/auth/login')) { mostrarLogin(); throw new Error('Sesión vencida'); }
+  return r.json();
+};
 const json = (metodo, datos) => ({ method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
 const $ = sel => document.querySelector(sel);
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -153,7 +160,7 @@ function pintarLibros(lista) {
         <div class="disp"><div class="barra"><div style="width:${pct}%"></div></div>${l.disponibles}/${l.ejemplares}</div>
         <div class="acciones">
           <button class="secundario" onclick="elegirPortada(${l.id})">Portada</button>
-          <button class="secundario peligro" onclick="eliminarLibro(${l.id})">Eliminar</button>
+          <button class="secundario peligro solo-admin" onclick="eliminarLibro(${l.id})">Eliminar</button>
         </div>
       </div></article>`;
   }).join('') : '<p class="vacio">No se encontraron libros.</p>';
@@ -329,7 +336,7 @@ function pintarMultas({ multas, totales }) {
   $('#tabla-multas tbody').innerHTML = multas.length ? multas.map(m => `<tr>
       <td><strong>${m.socio}</strong></td><td>${m.libro}</td><td>${fecha(m.fechaLimite)}</td><td>${m.diasAtraso}</td><td><strong>${soles(m.monto)}</strong></td>
       <td><span class="estado ${m.estado.replace(' ', '')}">${ETIQ_MULTA[m.estado]}</span></td>
-      <td>${m.estado === 'pendiente' ? `<button class="primario" onclick="pagarMulta(${m.idPrestamo})">Registrar pago</button>`
+      <td>${m.estado === 'pendiente' ? `<button class="primario solo-admin" onclick="pagarMulta(${m.idPrestamo})">Registrar pago</button><span class="sub solo-biblio">por cobrar</span>`
         : (m.estado === 'pagada' ? `<span class="sub">pagó ${fecha(m.fechaPago)}</span>` : '<span class="sub">falta devolver</span>')}</td></tr>`).join('')
     : '<tr><td colspan="7" class="vacio">No hay multas registradas.</td></tr>';
 }
@@ -376,5 +383,38 @@ window.descargar = async tipo => {
   aviso('Archivo descargado: ábrelo con Excel');
 };
 
+// ---------- Inicio de sesión y roles
+const ROLES = { admin: 'Administrador', bibliotecario: 'Bibliotecario' };
+function mostrarLogin() {
+  token = null;
+  try { sessionStorage.removeItem('bibliotec-token'); } catch (e) {}
+  $('#login').hidden = false;
+  document.body.classList.add('sin-sesion');
+}
+function entrar(usuario) {
+  document.body.dataset.rol = usuario.rol;
+  $('#u-nombre').textContent = usuario.nombre;
+  $('#u-rol').textContent = ROLES[usuario.rol] || usuario.rol;
+  $('#u-inicial').textContent = usuario.nombre.charAt(0).toUpperCase();
+  $('#login').hidden = true;
+  document.body.classList.remove('sin-sesion');
+  cargar();
+}
+$('#form-login').onsubmit = async e => {
+  e.preventDefault();
+  const r = await api('/auth/login', json('POST', Object.fromEntries(new FormData(e.target))));
+  $('#login-error').hidden = r.ok;
+  if (!r.ok) { $('#login-error').textContent = r.mensaje; return; }
+  token = r.datos.token;
+  try { sessionStorage.setItem('bibliotec-token', token); } catch (e) {}
+  e.target.reset();
+  entrar(r.datos.usuario);
+};
+$('#btn-salir').onclick = async () => {
+  try { await api('/auth/logout', { method: 'POST' }); } catch (e) {}
+  mostrarLogin();
+};
+
 $('#fecha-hoy').textContent = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-cargar();
+if (!token) mostrarLogin();
+else api('/auth/yo').then(r => entrar(r.datos)).catch(() => {});
