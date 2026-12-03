@@ -233,9 +233,10 @@ function pintarPrestamos() {
   $('#tabla-prestamos tbody').innerHTML = lista.length ? lista.map(p => {
     const e = estadoDe(p);
     const accion = p.devuelto ? `<span class="sub">${fecha(p.fechaDevolucion)}</span>${p.multa ? `<span class="multa">Multa ${soles(p.multa)}${p.multaPagada ? ' · pagada' : ''}</span>` : ''}`
-      : `<button class="secundario" onclick="devolver(${p.id})">Devolver</button>`;
+      : `<div class="botones"><button class="secundario" onclick="devolver(${p.id})">Devolver</button>${e === 'activo' && !p.renovaciones
+          ? `<button class="secundario btn-renovar" onclick="renovar(${p.id})">Renovar</button>` : ''}</div>`;
     return `<tr><td><strong>${nombreLibro(p.idLibro)}</strong></td><td>${nombreSocio(p.idSocio)}</td>
-      <td>${fecha(p.fechaPrestamo)}</td><td>${fecha(p.fechaLimite)}</td>
+      <td>${fecha(p.fechaPrestamo)}</td><td>${fecha(p.fechaLimite)}${p.renovaciones ? '<span class="renovado">renovado</span>' : ''}</td>
       <td><span class="estado ${e}">${etiqueta[e]}</span></td><td>${accion}</td></tr>`;
   }).join('') : '<tr><td colspan="6" class="vacio">No hay préstamos en esta categoría.</td></tr>';
 }
@@ -278,6 +279,12 @@ $('#form-prestamo').onsubmit = async e => {
 window.devolver = async id => {
   const r = await api(`/prestamos/${id}/devolver`, { method: 'PUT' });
   aviso(r.ok ? 'Devolución registrada' : r.mensaje, !r.ok);
+  cargar();
+};
+
+window.renovar = async id => {
+  const r = await api(`/prestamos/${id}/renovar`, { method: 'PUT' });
+  aviso(r.ok ? `Préstamo renovado hasta el ${fecha(r.datos.fechaLimite)}` : r.mensaje, !r.ok);
   cargar();
 };
 
