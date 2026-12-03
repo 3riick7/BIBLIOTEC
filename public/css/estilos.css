@@ -98,6 +98,23 @@ h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: -.01em; }
 .lista li:last-child { border-bottom: 0; }
 .vacio { color: var(--suave); font-style: italic; }
 
+/* ===== Gráficos del panel ===== */
+.graficos { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
+.graficos .caja { margin-bottom: 0; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+.g-barra { fill: var(--primario); transition: opacity .15s; }
+.g-barra:hover { opacity: .75; }
+.g-eje { stroke: var(--linea); }
+.g-texto { fill: var(--suave); font-size: 10px; font-family: inherit; }
+.g-valor { fill: var(--tinta); font-size: 10px; font-weight: 700; }
+.g-total { fill: var(--tinta); font: 800 26px 'Plus Jakarta Sans', sans-serif; }
+.leyenda { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.leyenda li { display: flex; align-items: center; gap: 8px; }
+.leyenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.leyenda b { margin-left: auto; }
+.cat-fila { display: grid; grid-template-columns: 80px 1fr 28px; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 9px; }
+.cat-fila .barra { height: 8px; }
+
 /* ===== Formularios y botones ===== */
 .formulario { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
 input, select {
@@ -192,6 +209,8 @@ td:last-child { text-align: right; }
   main { padding: 28px 26px 40px; }
   #vista-panel .tarjetas { grid-template-columns: repeat(2, 1fr); }
   .dos-columnas { grid-template-columns: 1fr; }
+  .graficos { grid-template-columns: 1fr 1fr; }
+  .graficos .caja:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 1000px) and (min-width: 761px) {
   :root { --lateral: 76px; }
@@ -226,6 +245,7 @@ td:last-child { text-align: right; }
   .formulario .archivo { flex: 1 1 60%; }
   .caja { padding: 14px; }
   .catalogo { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .graficos { grid-template-columns: 1fr; }
   .portada.generada { padding: 12px 10px; }
   .portada.generada strong { font-size: 15px; }
   .acciones { flex-direction: column; }
