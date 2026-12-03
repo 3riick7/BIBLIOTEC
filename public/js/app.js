@@ -1,4 +1,5 @@
-const api = async (url, opciones) => (await fetch('/api' + url, opciones)).json();
+const cabeceras = (extra = {}) => ({ ...extra });
+const api = async (url, opciones = {}) => (await fetch('/api' + url, { ...opciones, headers: cabeceras(opciones.headers) })).json();
 const json = (metodo, datos) => ({ method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
 const $ = sel => document.querySelector(sel);
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -343,6 +344,19 @@ window.verHistorial = async id => {
       <td>${p.multa ? soles(p.multa) + (p.multaPagada ? ' (pagada)' : ' (pendiente)') : '–'}</td></tr>`;
   }).join('') : '<tr><td colspan="6" class="vacio">Este socio aún no tiene préstamos.</td></tr>';
   $('#dlg-historial').showModal();
+};
+
+// ---------- Exportar a Excel (CSV)
+window.descargar = async tipo => {
+  const r = await fetch('/api/exportar/' + tipo, { headers: cabeceras() });
+  if (!r.ok) return aviso('No se pudo generar el archivo', true);
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bibliotec-${tipo}-${hoy()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  aviso('Archivo descargado: ábrelo con Excel');
 };
 
 $('#fecha-hoy').textContent = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
