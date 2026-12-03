@@ -55,6 +55,7 @@ async function cargar() {
     `<option value="${l.id}">${l.titulo} ${l.disponibles < 1 ? '(agotado · reservar)' : `(${l.disponibles} disp.)`}</option>`).join('');
   $('#sel-socio').innerHTML = socios.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
   pintarReporte((await api('/reportes/resumen')).datos);
+  pintarGraficos((await api('/reportes/estadisticas')).datos);
   pintarMultas((await api('/multas')).datos);
   pintarReservas();
   modoPrestamo();
@@ -83,6 +84,44 @@ function pintarReporte(r) {
   $('#lista-atrasados').innerHTML = atrasados.length
     ? atrasados.map(p => `<li><span>${nombreLibro(p.idLibro)} · ${nombreSocio(p.idSocio)}</span><span class="estado atrasado">venció ${fecha(p.fechaLimite)}</span></li>`).join('')
     : '<li class="vacio">No hay préstamos atrasados. ¡Todo al día!</li>';
+}
+
+// ---------- Gráficos del panel (SVG, sin librerías externas)
+const svg = (w, h, contenido) => `<svg viewBox="0 0 ${w} ${h}" role="img">${contenido}</svg>`;
+function graficoBarras(datos) {
+  const W = 520, H = 190, base = 160, max = Math.max(1, ...datos.map(d => d.valor));
+  const ancho = W / datos.length;
+  const barras = datos.map((d, i) => {
+    const h = d.valor / max * 130, x = i * ancho + ancho * 0.2, w = ancho * 0.6;
+    return `<rect class="g-barra" x="${x}" y="${base - h}" width="${w}" height="${h}" rx="4"><title>${d.etiqueta}: ${d.valor}</title></rect>`
+      + (d.valor ? `<text class="g-valor" x="${x + w / 2}" y="${base - h - 5}" text-anchor="middle">${d.valor}</text>` : '')
+      + (i % 2 === 0 ? `<text class="g-texto" x="${x + w / 2}" y="${base + 16}" text-anchor="middle">${d.etiqueta}</text>` : '');
+  }).join('');
+  return svg(W, H, `<line class="g-eje" x1="0" y1="${base}" x2="${W}" y2="${base}"/>` + barras);
+}
+function graficoDona(segmentos) {
+  const total = segmentos.reduce((s, x) => s + x.valor, 0);
+  const r = 60, c = 2 * Math.PI * r;
+  let acumulado = 0;
+  const arcos = total ? segmentos.filter(x => x.valor).map(x => {
+    const largo = x.valor / total * c;
+    const arco = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${x.color}" stroke-width="26" stroke-dasharray="${largo} ${c - largo}" stroke-dashoffset="${-acumulado}" transform="rotate(-90 90 90)"><title>${x.nombre}: ${x.valor}</title></circle>`;
+    acumulado += largo;
+    return arco;
+  }).join('') : `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--linea)" stroke-width="26"/>`;
+  return svg(180, 180, arcos + `<text class="g-total" x="90" y="96" text-anchor="middle">${total}</text><text class="g-texto" x="90" y="114" text-anchor="middle">préstamos</text>`)
+    + `<ul class="leyenda">${segmentos.map(x => `<li><i style="background:${x.color}"></i>${x.nombre}<b>${x.valor}</b></li>`).join('')}</ul>`;
+}
+function pintarGraficos(e) {
+  $('#g-dias').innerHTML = graficoBarras(e.porDia.map(d => ({ etiqueta: fecha(d.fecha), valor: d.prestamos })));
+  $('#g-estado').innerHTML = graficoDona([
+    { nombre: 'Activos', valor: e.porEstado.activos, color: 'var(--ambar)' },
+    { nombre: 'Atrasados', valor: e.porEstado.atrasados, color: 'var(--rojo)' },
+    { nombre: 'Devueltos', valor: e.porEstado.devueltos, color: 'var(--verde)' }]);
+  const max = Math.max(1, ...e.porCategoria.map(c => c.total));
+  $('#g-categorias').innerHTML = e.porCategoria.length ? e.porCategoria.map(c =>
+    `<div class="cat-fila"><span>${c.nombre}</span><div class="barra"><div style="width:${c.total / max * 100}%"></div></div><b>${c.total}</b></div>`).join('')
+    : '<p class="vacio">Aún no hay préstamos.</p>';
 }
 
 const nombreLibro = id => (libros.find(x => x.id === id) || {}).titulo || '–';
