@@ -94,3 +94,17 @@ No se permite si el préstamo está atrasado o si otro socio tiene una reserva p
 
 El botón **Modo oscuro** de la barra lateral cambia todos los colores de la aplicación.
 La elección se guarda en el navegador; la primera vez se usa el tema del sistema operativo.
+
+## Inicio de sesión y roles
+
+Al abrir la aplicación se pide usuario y contraseña. Las contraseñas se guardan cifradas (scrypt con sal)
+en `data/usuarios.json` y la sesión dura 8 horas.
+
+| Usuario | Contraseña | Rol | Permisos |
+|---|---|---|---|
+| admin | admin123 | Administrador | Todo |
+| bibliotecario | biblio123 | Bibliotecario | Todo, excepto eliminar libros y registrar pagos de multas |
+
+- `POST /api/auth/login` con `{ usuario, clave }` devuelve un token.
+- Las demás rutas de la API exigen el encabezado `Authorization: Bearer <token>` (401 si falta, 403 si el rol no tiene permiso).
+- `GET /api/auth/yo` y `POST /api/auth/logout`.
