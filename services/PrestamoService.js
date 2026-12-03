@@ -46,3 +46,20 @@ exports.devolver = idPrestamo => {
 
 exports.atrasados = () =>
   Prestamo.todos().filter(p => !p.devuelto && p.fechaLimite < hoy());
+
+// Renueva un préstamo: amplía la fecha límite una sola vez, si no está atrasado y nadie espera el libro
+const MAX_RENOVACIONES = 1;
+exports.renovar = idPrestamo => {
+  const p = Prestamo.buscar(idPrestamo);
+  if (!p) throw new Error('El préstamo no existe');
+  if (p.devuelto) throw new Error('El préstamo ya fue devuelto');
+  if (p.fechaLimite < hoy()) throw new Error('El préstamo está atrasado: primero debe devolverse');
+  if ((p.renovaciones || 0) >= MAX_RENOVACIONES) throw new Error('El préstamo ya fue renovado una vez');
+  if (ReservaService.listar().some(r => r.idLibro === p.idLibro && r.estado === 'pendiente'))
+    throw new Error('No se puede renovar: otro socio está esperando este libro');
+  return Prestamo.actualizar(idPrestamo, {
+    fechaLimite: sumarDias(p.fechaLimite, diasPrestamo),
+    renovaciones: (p.renovaciones || 0) + 1,
+    fechaRenovacion: hoy()
+  });
+};
