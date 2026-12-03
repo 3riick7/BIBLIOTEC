@@ -30,3 +30,31 @@ exports.resumen = () => {
     reservas: ReservaService.totales()
   };
 };
+
+// Datos para los gráficos del panel
+exports.estadisticas = (dias = 14) => {
+  const libros = Libro.todos();
+  const prestamos = Prestamo.todos();
+
+  // Préstamos registrados por día en los últimos `dias` días
+  const porDia = [];
+  for (let i = dias - 1; i >= 0; i--) {
+    const d = new Date(hoy() + 'T00:00:00');
+    d.setDate(d.getDate() - i);
+    const f = d.toISOString().slice(0, 10);
+    porDia.push({ fecha: f, prestamos: prestamos.filter(p => p.fechaPrestamo === f).length });
+  }
+
+  // Préstamos por categoría del libro
+  const categoria = id => (libros.find(l => l.id === id) || {}).categoria || 'Otros';
+  const cat = {};
+  prestamos.forEach(p => { const c = categoria(p.idLibro); cat[c] = (cat[c] || 0) + 1; });
+  const porCategoria = Object.entries(cat).map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total);
+
+  // Estado actual de los préstamos
+  const atrasados = prestamos.filter(p => !p.devuelto && p.fechaLimite < hoy()).length;
+  const activos = prestamos.filter(p => !p.devuelto).length - atrasados;
+  const devueltos = prestamos.filter(p => p.devuelto).length;
+
+  return { porDia, porCategoria, porEstado: { activos, atrasados, devueltos } };
+};
