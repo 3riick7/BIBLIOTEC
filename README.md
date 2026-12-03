@@ -89,3 +89,8 @@ Un préstamo activo puede renovarse **una sola vez**, lo que amplía su fecha l�
 No se permite si el préstamo está atrasado o si otro socio tiene una reserva pendiente del libro.
 
 - `PUT /api/prestamos/:id/renovar`
+
+## Modo oscuro
+
+El botón **Modo oscuro** de la barra lateral cambia todos los colores de la aplicación.
+La elección se guarda en el navegador; la primera vez se usa el tema del sistema operativo.

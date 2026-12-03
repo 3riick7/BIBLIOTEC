@@ -353,6 +353,16 @@ window.verHistorial = async id => {
   $('#dlg-historial').showModal();
 };
 
+// ---------- Modo oscuro
+const textoTema = () => { $('.txt-tema').textContent = document.documentElement.dataset.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'; };
+$('#btn-tema').onclick = () => {
+  const nuevo = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+  document.documentElement.dataset.tema = nuevo;
+  try { localStorage.setItem('bibliotec-tema', nuevo); } catch (e) {}
+  textoTema();
+};
+textoTema();
+
 // ---------- Exportar a Excel (CSV)
 window.descargar = async tipo => {
   const r = await fetch('/api/exportar/' + tipo, { headers: cabeceras() });
