@@ -75,3 +75,10 @@ La interfaz usa una paleta índigo con acentos coral y se adapta a tres tamaños
 El panel muestra tres gráficos dibujados con SVG, sin librerías externas:
 préstamos de los últimos 14 días, estado de los préstamos (activos, atrasados y devueltos)
 y préstamos por categoría. Los datos salen de `GET /api/reportes/estadisticas?dias=14`.
+
+## Exportar a Excel
+
+Cada vista (Libros, Socios, Préstamos y Multas) tiene un botón **Excel** que descarga sus datos
+en un archivo CSV con separador `;` y codificación UTF-8, que Excel abre directamente en columnas.
+
+- `GET /api/exportar/libros`, `/socios`, `/prestamos` o `/multas`.

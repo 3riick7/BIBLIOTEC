@@ -134,6 +134,10 @@ button { font: inherit; cursor: pointer; }
 .secundario { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 7px 12px; color: var(--tinta); transition: border-color .15s, color .15s; }
 .secundario:hover { border-color: var(--primario); color: var(--primario); }
 .peligro:hover { border-color: var(--rojo); color: var(--rojo); }
+.acciones-titulo { display: flex; gap: 10px; align-items: center; flex: 0 1 460px; }
+.acciones-titulo .buscador { flex: 1; }
+.btn-excel { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; font-weight: 600; color: var(--verde); white-space: nowrap; }
+.btn-excel:hover { border-color: var(--verde); color: var(--verde); background: var(--verde-claro); }
 .archivo { flex: 0 1 160px; border: 1.5px dashed #cfd2e6; border-radius: 12px; background: #fbfbfe; padding: 10px 12px; cursor: pointer; color: var(--suave);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .archivo:hover { border-color: var(--primario); color: var(--primario); }
@@ -237,6 +241,7 @@ td:last-child { text-align: right; }
   h1 { font-size: 24px; }
   .titulo { align-items: stretch; }
   .buscador { flex: 1 1 100%; }
+  .acciones-titulo { flex: 1 1 100%; }
   .tarjetas, #vista-panel .tarjetas { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .tarjeta { padding: 14px; }
   .tarjeta strong { font-size: 24px; }

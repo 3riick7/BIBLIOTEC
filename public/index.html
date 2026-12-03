@@ -71,7 +71,7 @@
     <section id="vista-libros" class="vista">
       <header class="titulo">
         <div><h1>Libros</h1><p class="sub">Catálogo, categorías y ejemplares disponibles</p></div>
-        <input id="buscar" class="buscador" placeholder="Buscar por título o autor">
+        <div class="acciones-titulo"><input id="buscar" class="buscador" placeholder="Buscar por título o autor"><button class="secundario btn-excel" onclick="descargar('libros')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Excel</button></div>
       </header>
       <form id="form-libro" class="caja formulario">
         <input name="titulo" placeholder="Título" required>
@@ -93,7 +93,7 @@
     <section id="vista-socios" class="vista">
       <header class="titulo">
         <div><h1>Socios</h1><p class="sub">Personas registradas en la biblioteca</p></div>
-        <input id="buscar-socio" class="buscador" placeholder="Buscar por nombre o DNI">
+        <div class="acciones-titulo"><input id="buscar-socio" class="buscador" placeholder="Buscar por nombre o DNI"><button class="secundario btn-excel" onclick="descargar('socios')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Excel</button></div>
       </header>
       <form id="form-socio" class="caja formulario">
         <input name="nombre" placeholder="Nombre completo" required>
@@ -110,6 +110,7 @@
     <section id="vista-prestamos" class="vista">
       <header class="titulo">
         <div><h1>Préstamos</h1><p class="sub">Registro de préstamos y devoluciones</p></div>
+        <button class="secundario btn-excel" onclick="descargar('prestamos')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Excel</button>
       </header>
       <form id="form-prestamo" class="caja formulario">
         <select id="sel-libro" title="Libro"></select>
@@ -146,6 +147,7 @@
     <section id="vista-multas" class="vista">
       <header class="titulo">
         <div><h1>Multas</h1><p class="sub" id="tarifa-multa">Multas por devolver libros después de la fecha límite</p></div>
+        <button class="secundario btn-excel" onclick="descargar('multas')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Excel</button>
       </header>
       <div class="tarjetas">
         <article class="tarjeta alerta"><span>Pendiente de cobro</span><strong id="m-pendiente">–</strong><small id="m-cantidad"></small></article>
