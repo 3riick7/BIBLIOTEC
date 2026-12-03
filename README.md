@@ -69,3 +69,9 @@ La interfaz usa una paleta índigo con acentos coral y se adapta a tres tamaños
 - **Tablet (hasta 1000 px):** barra lateral compacta, solo con íconos.
 - **Celular (hasta 760 px):** barra superior con menú desplegable; las tablas se muestran
   como tarjetas apiladas y el catálogo en dos columnas.
+
+## Gráficos del panel
+
+El panel muestra tres gráficos dibujados con SVG, sin librerías externas:
+préstamos de los últimos 14 días, estado de los préstamos (activos, atrasados y devueltos)
+y préstamos por categoría. Los datos salen de `GET /api/reportes/estadisticas?dias=14`.
